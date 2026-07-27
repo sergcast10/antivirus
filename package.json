@@ -1,0 +1,24 @@
+{
+  "name": "ai-security-suite",
+  "version": "1.0.0",
+  "description": "AI Total Security Suite - Hybrid Python/Rust Backend & Multi-Frontend",
+  "scripts": {
+    "dev": "concurrently -k -n \"PYTHON,NEXT\" -c \"magenta.bold,cyan.bold\" \"npm:backend:python\" \"npm:frontend:next\"",
+    "dev:python-next": "concurrently -k -n \"PYTHON,NEXT\" -c \"magenta.bold,cyan.bold\" \"npm:backend:python\" \"npm:frontend:next\"",
+    "dev:python-csharp": "concurrently -k -n \"PYTHON,CSHARP\" -c \"magenta.bold,green.bold\" \"npm:backend:python\" \"npm:frontend:csharp\"",
+    "backend:python": "cd backend-python && python main.py",
+    "backend:python:gui": "cd backend-python && python gui.py",
+    "backend:rust": "cd backend-rust && cargo run -- --scan ./",
+    "frontend:next": "cd frontend && npm run dev",
+    "frontend:csharp": "cd frontend-csharp && dotnet run",
+    "frontend:flutter": "cd mobile-flutter && flutter run",
+    "frontend:flutter:web": "cd mobile-flutter && flutter run -d chrome",
+    "dev:python-flutter": "concurrently -k -n \"PYTHON,FLUTTER\" -c \"magenta.bold,blue.bold\" \"npm:backend:python\" \"npm:frontend:flutter:web\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3"
+  }
+}

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Antivirus Dashboard</title>
+    <style>
+        :root {
+            --bg-dark: #0f1115;
+            --bg-panel: #1a1e24;
+            --text-main: #e2e8f0;
+            --accent-blue: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.4);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #e2e8f0 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        .dashboard {
+            background: var(--bg-panel);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .dropzone {
+            border: 2px dashed rgba(59, 130, 246, 0.4);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            background: rgba(15, 17, 21, 0.5);
+        }
+
+        .dropzone:hover, .dropzone.active {
+            border-color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.05);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .fileInput {
+            display: none;
+        }
+
+        .dropLabel {
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .icon {
+            font-size: 3rem;
+            color: var(--accent-blue);
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        .fileInfo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .fileName {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--accent-blue);
+        }
+
+        .fileSize {
+            color: #94a3b8;
+        }
+
+        .scanButton {
+            width: 100%;
+            padding: 1.25rem;
+            margin-top: 2rem;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        .scanButton:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.6);
+        }
+
+        .scanButton:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #334155;
+            box-shadow: none;
+        }
+
+        .scanningAnim {
+            margin-top: 2rem;
+            text-align: center;
+            display: none;
+        }
+
+        .radar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-blue);
+            margin: 0 auto 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .radar::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 50%;
+            height: 50%;
+            background: linear-gradient(45deg, transparent, var(--accent-blue));
+            transform-origin: top left;
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .results {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            animation: slideUp 0.5s ease backwards;
+            display: none;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .statsGrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .statBox {
+            background: rgba(0,0,0,0.2);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .statLabel {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .statValue {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .status-clean .statBox:first-child { border-color: var(--success); }
+        .status-clean .statBox:first-child .statValue { color: var(--success); }
+
+        .status-suspicious .statBox:first-child { border-color: var(--warning); }
+        .status-suspicious .statBox:first-child .statValue { color: var(--warning); }
+
+        .status-malicious .statBox:first-child { border-color: var(--danger); box-shadow: 0 0 15px rgba(239, 68, 68, 0.2); }
+        .status-malicious .statBox:first-child .statValue { color: var(--danger); }
+
+        .reasons {
+            background: rgba(239, 68, 68, 0.05);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--danger);
+        }
+
+        .reasons h3 {
+            margin-bottom: 1rem;
+            color: var(--danger);
+            font-size: 1.1rem;
+        }
+
+        .reasons table, .reasons ul {
+            list-style: none;
+        }
+
+        .reasons li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+            color: #cbd5e1;
+        }
+
+        .reasons li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <h1>AI Antivirus</h1>
+            <p>Premium heuristic scanner natively powered by Python AI</p>
+        </header>
+
+        <div class="dashboard">
+            <div class="dropzone" id="dropzone">
+                <input type="file" id="fileInput" class="fileInput" />
+                <label for="fileInput" class="dropLabel">
+                    <div id="uploadPrompt">
+                        <span class="icon">+</span>
+                        <p>Drag & Drop a file here, or click to browse</p>
+                    </div>
+                    <div id="fileInfoDisplay" class="fileInfo" style="display: none;">
+                        <span class="fileName" id="fileNameDisp"></span>
+                        <span class="fileSize" id="fileSizeDisp"></span>
+                    </div>
+                </label>
+            </div>
+
+            <button id="scanBtn" class="scanButton" disabled>Initiate Neural Scan</button>
+
+            <div id="scanningAnim" class="scanningAnim">
+                <div class="radar"></div>
+                <p>Evaluating threat probability via Python logic...</p>
+            </div>
+
+            <div id="resultsPanel" class="results">
+                <h2>Scan Report</h2>
+                <div class="statsGrid">
+                    <div class="statBox">
+                        <span class="statLabel">Status</span>
+                        <span class="statValue" id="resStatus"></span>
+                    </div>
+                    <div class="statBox">
+                        <span class="statLabel">Threat Content</span>
+                        <span class="statValue" id="resThreatScore"></span>
+                    </div>
+                    <div class="statBox">
+                        <span class="statLabel">Entropy</span>
+                        <span class="statValue" id="resEntropy"></span>
+                    </div>
+                </div>
+                
+                <div class="reasons" id="reasonsPanel" style="display: none;">
+                    <h3>Detection Factors</h3>
+                    <ul id="reasonsList"></ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const dropzone = document.getElementById('dropzone');
+        const uploadPrompt = document.getElementById('uploadPrompt');
+        const fileInfoDisplay = document.getElementById('fileInfoDisplay');
+        const fileNameDisp = document.getElementById('fileNameDisp');
+        const fileSizeDisp = document.getElementById('fileSizeDisp');
+        const scanBtn = document.getElementById('scanBtn');
+        const scanningAnim = document.getElementById('scanningAnim');
+        const resultsPanel = document.getElementById('resultsPanel');
+        
+        // Result fields
+        const resStatus = document.getElementById('resStatus');
+        const resThreatScore = document.getElementById('resThreatScore');
+        const resEntropy = document.getElementById('resEntropy');
+        const reasonsPanel = document.getElementById('reasonsPanel');
+        const reasonsList = document.getElementById('reasonsList');
+
+        let currentFile = null;
+
+        function updateFileUI(file) {
+            currentFile = file;
+            uploadPrompt.style.display = 'none';
+            fileInfoDisplay.style.display = 'flex';
+            fileNameDisp.textContent = file.name;
+            fileSizeDisp.textContent = (file.size / 1024).toFixed(2) + ' KB';
+            scanBtn.disabled = false;
+            dropzone.classList.add('active');
+        }
+
+        // Drag and drop event listeners
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        dropzone.addEventListener('dragover', () => dropzone.classList.add('active'));
+        dropzone.addEventListener('dragleave', () => {
+            if (!currentFile) dropzone.classList.remove('active');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            let dt = e.dataTransfer;
+            let files = dt.files;
+            if (files && files.length > 0) {
+                updateFileUI(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                updateFileUI(e.target.files[0]);
+            }
+        });
+
+        scanBtn.addEventListener('click', async () => {
+            if (!currentFile) return;
+
+            // UI Reset
+            resultsPanel.style.display = 'none';
+            resultsPanel.className = 'results';
+            scanBtn.disabled = true;
+            scanBtn.textContent = 'Analyzing Heuristics...';
+            scanningAnim.style.display = 'block';
+
+            const formData = new FormData();
+            formData.append('file', currentFile);
+
+            try {
+                // Now fetching from the same host since FastAPI serves it natively
+                const response = await fetch('/api/scan', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                const result = data.data;
+
+                // Populate results
+                resStatus.textContent = result.status.toUpperCase();
+                resThreatScore.textContent = result.threatScore + '%';
+                resEntropy.textContent = result.entropy;
+                
+                resultsPanel.classList.add('status-' + result.status);
+
+                if (result.heuristics && result.heuristics.length > 0) {
+                    reasonsPanel.style.display = 'block';
+                    reasonsList.innerHTML = '';
+                    result.heuristics.forEach(h => {
+                        let li = document.createElement('li');
+                        li.textContent = h;
+                        reasonsList.appendChild(li);
+                    });
+                } else {
+                    reasonsPanel.style.display = 'none';
+                }
+
+                resultsPanel.style.display = 'block';
+            } catch (error) {
+                console.error("Scan error:", error);
+                alert("Failed to connect or scan the file. Check server logs.");
+            } finally {
+                scanningAnim.style.display = 'none';
+                scanBtn.textContent = 'Initiate Neural Scan';
+                scanBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<Window x:Class="AntivirusWPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="🛡️ AI Total Security - Native WPF C#" Height="720" Width="1050"
+        Background="#0F172A" Foreground="White" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI, Roboto, Helvetica">
+
+    <!-- Window Styles from External Resource Dictionary -->
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/ThemeResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- SIDEBAR (Left Panel) -->
+        <Grid Grid.Column="0" Background="#0F172A">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Rectangle Width="1" Fill="#1E293B" HorizontalAlignment="Right" Grid.RowSpan="3"/>
+
+            <StackPanel Grid.Row="0" Margin="0,35,0,30" HorizontalAlignment="Center">
+                <TextBlock Text="🛡️ AI SUITE" FontSize="26" FontWeight="ExtraBold" Foreground="#6366F1" HorizontalAlignment="Center"/>
+                <TextBlock Text="ULTIMATE PROTECTION" FontSize="9" FontWeight="Bold" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+            </StackPanel>
+
+            <!-- Navigation Links -->
+            <StackPanel Grid.Row="1">
+                <Button x:Name="BtnNavHome" Style="{StaticResource NavButton}" Content="🏠   Inicio" Click="NavButton_Click" Tag="Home"/>
+                <Button x:Name="BtnNavSecurity" Style="{StaticResource NavButton}" Content="🛡️   Seguridad" Click="NavButton_Click" Tag="Security"/>
+                <Button x:Name="BtnNavPrivacy" Style="{StaticResource NavButton}" Content="👁️   Privacidad" Click="NavButton_Click" Tag="Privacy"/>
+                <Button x:Name="BtnNavPerformance" Style="{StaticResource NavButton}" Content="🚀   Rendimiento" Click="NavButton_Click" Tag="Performance"/>
+            </StackPanel>
+
+            <!-- Footer / Status indicator -->
+            <Border Grid.Row="2" Background="#1E293B" CornerRadius="8" Margin="15" Padding="12">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Ellipse Width="8" Height="8" Fill="#10B981" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Escudos en tiempo real" FontSize="11" Foreground="#94A3B8" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- MAIN CONTENT AREA (Right Panel) -->
+        <Grid Grid.Column="1" Background="#020617">
+            
+            <!-- HOME VIEW -->
+            <Grid x:Name="HomeView" Visibility="Visible">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Estado del Sistema" FontSize="22" FontWeight="Bold" Margin="25,25,0,10" Foreground="#F8FAFC"/>
+
+                <!-- Status Card -->
+                <Border Grid.Row="1" Style="{StaticResource CardBorder}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock x:Name="StatusLabel" Text="SISTEMA PROTEGIDO" FontSize="20" FontWeight="Bold" Foreground="#10B981"/>
+                            <TextBlock x:Name="ScanningFileLabel" Text="Motor de Deep Learning activo y vigilante." FontSize="12" Foreground="#94A3B8" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button x:Name="ScanBtn" Style="{StaticResource PrimaryButton}" Content="🚀 Escaneo (Rust Engine)" Width="170" Margin="0,0,10,0" Click="StartScan_Click"/>
+                            <Button x:Name="ScanAiBtn" Style="{StaticResource PrimaryButton}" Content="🤖 Escaneo IA (Python)" Width="170" Background="#8B5CF6" Click="StartAiScan_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Core Panels: Threat list & Log -->
+                <Grid Grid.Row="2" Margin="15,0,15,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.5*"/>
+                        <ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Threat Report -->
+                    <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="5">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="🚨 Amenazas Detectadas" FontSize="15" FontWeight="Bold" Foreground="#EF4444" Margin="0,0,0,10"/>
+                            <ListBox x:Name="ThreatsList" Background="#0F172A" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="#334155" BorderThickness="0,0,0,1" Padding="8" Background="#1E293B" CornerRadius="6" Margin="0,0,0,6">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <TextBlock Text="{Binding File}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <TextBlock Text="Amenaza: " Foreground="#94A3B8" FontSize="10"/>
+                                                    <TextBlock Text="{Binding Score}" Foreground="#EF4444" FontWeight="Bold" FontSize="10" Margin="0,0,15,0"/>
+                                                    <TextBlock Text="Razón: " Foreground="#94A3B8" FontSize="10"/>
+                                                    <TextBlock Text="{Binding Reason}" Foreground="#CBD5E1" FontSize="10" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Realtime Engine Log -->
+                    <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="5">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="⚙️ Consola del Motor Rust" FontSize="15" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,10"/>
+                            <TextBox x:Name="LogTextBox" Background="#0F172A" Foreground="#38BDF8" BorderThickness="0" 
+                                     IsReadOnly="True" VerticalScrollBarVisibility="Auto" Padding="8" 
+                                     FontFamily="Consolas" FontSize="11" TextWrapping="Wrap"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Progress Bar -->
+                <Border Grid.Row="3" Background="#1E293B" BorderBrush="#334155" BorderThickness="0,1,0,0" Padding="20,15,20,15">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar x:Name="ScanProgressBar" Grid.Column="0" Height="12" Minimum="0" Maximum="100" Value="0"
+                                     Background="#020617" Foreground="#10B981" BorderThickness="0">
+                            <ProgressBar.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="6"/>
+                                </Style>
+                            </ProgressBar.Resources>
+                        </ProgressBar>
+                        <TextBlock x:Name="ProgressPercentageLabel" Grid.Column="1" Text="0%" FontWeight="Bold" Foreground="#F8FAFC" Margin="15,0,0,0" VerticalAlignment="Center" Width="45" TextAlignment="Right" FontSize="13"/>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- SECURITY VIEW -->
+            <Grid x:Name="SecurityView" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Centro de Seguridad Avanzada" FontSize="22" FontWeight="Bold" Margin="25,25,0,10" Foreground="#F8FAFC"/>
+
+                <Grid Grid.Row="1" Margin="15,0,15,15">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*"/>
+                        <ColumnDefinition Width="1.2*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Protection Shields Toggles -->
+                    <StackPanel Grid.Column="0">
+                        <Border Style="{StaticResource CardBorder}" Margin="5">
+                            <StackPanel>
+                                <TextBlock Text="🛡️ Escudos del Sistema" FontSize="15" FontWeight="Bold" Margin="0,0,0,15" Foreground="#F8FAFC"/>
+                                
+                                <Grid Margin="0,0,0,12">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Protección HIPS" FontWeight="Bold" FontSize="13" Foreground="#F8FAFC"/>
+                                        <TextBlock Text="Monitorea intrusiones de procesos." FontSize="10" Foreground="#64748B"/>
+                                    </StackPanel>
+                                    <CheckBox IsChecked="True" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                                
+                                <Grid Margin="0,0,0,12">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Firewall Inteligente" FontWeight="Bold" FontSize="13" Foreground="#F8FAFC"/>
+                                        <TextBlock Text="Bloquea conexiones no autorizadas." FontSize="10" Foreground="#64748B"/>
+                                    </StackPanel>
+                                    <CheckBox IsChecked="True" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,5">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Web Shield" FontWeight="Bold" FontSize="13" Foreground="#F8FAFC"/>
+                                        <TextBlock Text="Bloqueo de URLs fraudulentas." FontSize="10" Foreground="#64748B"/>
+                                    </StackPanel>
+                                    <CheckBox IsChecked="True" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Sandbox Control -->
+                        <Border Style="{StaticResource CardBorder}" Margin="5">
+                            <StackPanel>
+                                <TextBlock Text="📦 Sandbox Aislada" FontSize="15" FontWeight="Bold" Margin="0,0,0,8" Foreground="#F8FAFC"/>
+                                <TextBlock Text="Ejecuta archivos sospechosos en un entorno virtual aislado de tu PC sin riesgo." FontSize="11" Foreground="#94A3B8" Margin="0,0,0,15" TextWrapping="Wrap"/>
+                                <Button Style="{StaticResource PrimaryButton}" Content="Lanzar Archivo en Sandbox" Click="LaunchSandbox_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Anti-Ransomware Control -->
+                        <Border Style="{StaticResource CardBorder}" Margin="5">
+                            <StackPanel>
+                                <TextBlock Text="☣️ Escudo Anti-Ransomware" FontSize="15" FontWeight="Bold" Margin="0,0,0,8" Foreground="#F8FAFC"/>
+                                <TextBlock Text="Bóveda de sombra aislada para resguardo y restauración preventiva de documentos." FontSize="11" Foreground="#94A3B8" Margin="0,0,0,15" TextWrapping="Wrap"/>
+                                <Button Style="{StaticResource PrimaryButton}" Content="🛡️ Respaldo de Sombras" Click="BackupRansomware_Click"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Active Processes (HIPS) Monitor -->
+                    <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="5">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                                <TextBlock Text="👁️ Procesos Activos (HIPS Monitor)" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC" VerticalAlignment="Center"/>
+                                <Button Content="🔄 Actualizar" HorizontalAlignment="Right" Padding="8,4,8,4" Background="#1E293B" Foreground="#CBD5E1" Click="RefreshProcesses_Click"/>
+                            </Grid>
+                            <ListBox x:Name="ProcessesList" Background="#0F172A" BorderThickness="0">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="#334155" BorderThickness="0,0,0,1" Padding="6" Background="#1E293B" CornerRadius="4" Margin="0,0,0,4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="⚙️" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding ProcessName}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="11"/>
+                                                    <TextBlock Text="{Binding Path}" FontSize="9" Foreground="#64748B" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="{Binding Status}" Foreground="#10B981" FontWeight="Bold" FontSize="10" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- PRIVACY VIEW -->
+            <Grid x:Name="PrivacyView" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Privacidad y Protección de Datos" FontSize="22" FontWeight="Bold" Margin="25,25,0,10" Foreground="#F8FAFC"/>
+
+                <Grid Grid.Row="1" Margin="15,0,15,15">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*"/>
+                        <ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Safe Encrypted Vault -->
+                    <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="5">
+                        <StackPanel>
+                            <TextBlock Text="📦 Bóveda Cifrada AES-256-GCM" FontSize="16" FontWeight="Bold" Margin="0,0,0,5" Foreground="#F8FAFC"/>
+                            <TextBlock Text="Cifra tus documentos importantes con algoritmos militares y guárdalos en un contenedor seguro." FontSize="11" Foreground="#94A3B8" Margin="0,0,0,15" TextWrapping="Wrap"/>
+                            
+                            <Border BorderBrush="#334155" BorderThickness="1" Background="#0F172A" CornerRadius="8" Padding="15" Margin="0,0,0,15">
+                                <StackPanel>
+                                    <TextBlock Text="Contenido de la Bóveda:" FontWeight="Bold" FontSize="12" Margin="0,0,0,8" Foreground="#E2E8F0"/>
+                                    <TextBlock x:Name="VaultFilesText" Text="[Bóveda cerrada y cifrada]" FontSize="12" Foreground="#94A3B8" FontStyle="Italic"/>
+                                </StackPanel>
+                            </Border>
+
+                            <PasswordBox x:Name="VaultPassword" Height="38" Background="#0F172A" Foreground="White" BorderBrush="#334155" BorderThickness="1" Tag="Contraseña de la Bóveda" Margin="0,0,0,15"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Style="{StaticResource PrimaryButton}" Content="🔓 Abrir Bóveda" Margin="0,0,5,0" Click="OpenVault_Click"/>
+                                <Button Grid.Column="1" Style="{StaticResource DangerButton}" Content="🔒 Cierre Seguro" Margin="5,0,0,0" Click="CloseVault_Click"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- File Shredder (Destructor) -->
+                    <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="5">
+                        <StackPanel>
+                            <TextBlock Text="🗑️ Destructor de Archivos" FontSize="16" FontWeight="Bold" Margin="0,0,0,5" Foreground="#F8FAFC"/>
+                            <TextBlock Text="Elimina archivos permanentemente sobrescribiendo sus sectores en disco para evitar su recuperación." FontSize="11" Foreground="#94A3B8" Margin="0,0,0,15" TextWrapping="Wrap"/>
+
+                            <!-- Drag & Drop Zone -->
+                            <Border x:Name="ShredDropZone" BorderBrush="#6366F1" BorderThickness="2" CornerRadius="8" Height="100" Background="#0F172A" AllowDrop="True" Drop="ShredDropZone_Drop" DragOver="ShredDropZone_DragOver" Margin="0,0,0,15">
+                                <Grid>
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock Text="📥 Arrastra archivos aquí para triturarlos" FontSize="11" Foreground="#6366F1" FontWeight="SemiBold"/>
+                                        <TextBlock Text="La eliminación es definitiva" FontSize="9" Foreground="#EF4444" Margin="0,4,0,0" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Wi-Fi Auditor Card -->
+                            <Border Style="{StaticResource CardBorder}" Margin="0,5,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="📡 Auditoría Wi-Fi &amp; Red" FontSize="15" FontWeight="Bold" Margin="0,0,0,5" Foreground="#F8FAFC"/>
+                                    <TextBlock Text="Inspección de cifrado, seguridad de red y servidores DNS activos." FontSize="10" Foreground="#94A3B8" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                                    <Button Style="{StaticResource PrimaryButton}" Content="🔍 Auditar Red Ahora" Click="AuditWifi_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- PERFORMANCE VIEW -->
+            <Grid x:Name="PerformanceView" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Optimización y Rendimiento" FontSize="22" FontWeight="Bold" Margin="25,25,0,10" Foreground="#F8FAFC"/>
+
+                <Grid Grid.Row="1" Margin="15,0,15,15">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*"/>
+                        <ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- System Cleaner -->
+                    <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="5">
+                        <StackPanel>
+                            <TextBlock Text="🧹 Limpiador de Sistema" FontSize="16" FontWeight="Bold" Margin="0,0,0,5" Foreground="#F8FAFC"/>
+                            <TextBlock Text="Elimina archivos temporales, cookies y archivos basura para liberar espacio en disco." FontSize="11" Foreground="#94A3B8" Margin="0,0,0,15" TextWrapping="Wrap"/>
+
+                            <Border Background="#0F172A" CornerRadius="8" Padding="15" Margin="0,0,0,15">
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="Espacio Recuperable Estimado:" FontSize="11" Foreground="#94A3B8"/>
+                                        <TextBlock x:Name="JunkSizeText" Text="4.28 GB" FontSize="32" FontWeight="Bold" Foreground="#10B981" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Button x:Name="BtnCleanSystem" Style="{StaticResource PrimaryButton}" Content="⚡ Limpiar Archivos Basura" Click="CleanSystem_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Driver Updater -->
+                    <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="5">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="🔄 Actualizador de Controladores" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" Foreground="#F8FAFC"/>
+                            <ListBox x:Name="DriversList" Background="#0F172A" BorderThickness="0" Height="170" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" DockPanel.Dock="Top">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="#334155" BorderThickness="0,0,0,1" Padding="8" Background="#1E293B" CornerRadius="6" Margin="0,0,0,6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                                    <TextBlock Text="{Binding DriverName}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Version}" FontSize="9" Foreground="#94A3B8"/>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="Actualizar" Background="#6366F1" Foreground="White" FontSize="10" Padding="10,4,10,4" VerticalAlignment="Center" Click="UpdateDriver_Click" Tag="{Binding DriverName}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <!-- Vulnerability Auditor -->
+                            <StackPanel Margin="0,15,0,0">
+                                <TextBlock Text="🔒 Auditoría de Vulnerabilidades" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,5"/>
+                                <TextBlock x:Name="VulnStatusText" Text="Audita parches del sistema y aplicaciones vulnerables." FontSize="10" Foreground="#94A3B8" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                                <Button x:Name="BtnAuditVuln" Style="{StaticResource PrimaryButton}" Content="🔍 Auditar Parches y Software" Click="AuditVulnerabilities_Click"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
